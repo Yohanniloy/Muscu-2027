@@ -106,3 +106,16 @@ Dans le dépôt vide, GitHub propose « uploading an existing file » :
 | `tools/generate-icons.py` | Régénère les icônes PNG si besoin (`python3 tools/generate-icons.py`) |
 
 Bon entraînement — objectif : 156 séances en 2027. 💪
+
+---
+
+## Journal des mises à jour
+
+### Mise à jour visuelle — 27 décembre 2026
+
+- **Illustrations par exercice** : les 47 exercices du catalogue ont désormais chacun leur propre scène dessinée (SVG, directement dans le code) — personnage en plein mouvement, matériel visible (haltères, barre, poulie, banc, machine) et **muscle ciblé en rouge**. Les exercices personnalisés affichent une scène générique de leur groupe musculaire, dans le même style.
+- **Séance guidée** : l'illustration de l'exercice s'affiche en grand en tête de l'écran de détail.
+- **Finition design** : cartes plus arrondies avec ombres plus douces, vignettes d'illustration plus grandes sur fond légèrement teinté, typographie et boutons/chips affinés, badge de mode relooké — en mode clair comme en mode sombre.
+- Cache du service worker passé en `muscu2027-v2` : la nouvelle version se charge automatiquement à la prochaine ouverture de l'appli.
+
+Pour en profiter, il suffit de renvoyer sur GitHub les fichiers modifiés : `app.js`, `styles.css` et `sw.js`.

@@ -2,7 +2,7 @@
    démarrage rapide et un usage hors-ligne de l'interface.
    Les DONNÉES restent gérées par l'appli (localStorage ou Supabase).
    Pense à augmenter VERSION à chaque grosse mise à jour. */
-const VERSION = "muscu2027-v1";
+const VERSION = "muscu2027-v2";
 const FICHIERS = [
   "./", "./index.html", "./styles.css", "./config.js", "./app.js",
   "./manifest.webmanifest",

@@ -30,26 +30,453 @@ function weekKeyOf(dateStr) {
 }
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(t._h); t._h = setTimeout(() => t.hidden = true, 2600); }
 
-/* ---------- Illustration SVG par groupe musculaire ----------
-   Silhouette stylisée + zone ciblée en rouge (placeholder propre,
-   en attendant d'éventuelles vraies illustrations). */
-const MUSCLE_ZONE = {
-  "Épaules": '<circle cx="26" cy="30" r="6"/><circle cx="74" cy="30" r="6"/>',
-  "Dos": '<rect x="36" y="18" width="28" height="34" rx="10"/>',
-  "Pectoraux": '<rect x="34" y="20" width="32" height="16" rx="8"/>',
-  "Biceps": '<rect x="14" y="30" width="10" height="22" rx="5"/><rect x="76" y="30" width="10" height="22" rx="5"/>',
-  "Triceps": '<rect x="12" y="32" width="9" height="20" rx="4"/><rect x="79" y="32" width="9" height="20" rx="4"/>',
-  "Jambes": '<rect x="36" y="56" width="11" height="34" rx="5"/><rect x="53" y="56" width="11" height="34" rx="5"/>',
-  "Abdos": '<rect x="40" y="38" width="20" height="20" rx="6"/>'
+/* ---------- Illustrations SVG par exercice ----------
+   Chaque exercice du catalogue a sa propre scène : personnage en
+   posture de mouvement reconnaissable, matériel dessiné (haltères,
+   barre, poulie, banc, machine) et muscle CIBLÉ en rouge vif
+   (#e0232d). Le corps est en gris neutre (--fig) et le matériel en
+   gris plus clair (--equip), définis dans styles.css pour rester
+   lisibles en mode clair comme en mode sombre.
+   Les exercices personnalisés retombent sur une scène générique de
+   leur groupe musculaire, dans le même langage visuel.
+   Repère : viewBox 0 0 120 92, sol à y = 86.
+   Classes : b = corps (trait), bf = corps (plein), r = muscle ciblé
+   (trait), rf = muscle ciblé (plein), e = matériel (trait),
+   ef = matériel (plein), c = câble, gnd = sol. */
+const MUSCLES = ["Épaules", "Dos", "Pectoraux", "Biceps", "Triceps", "Jambes", "Abdos"];
+const _gnd = '<line x1="4" y1="86" x2="116" y2="86" class="gnd"/>';
+const _head = (x, y) => `<circle cx="${x}" cy="${y}" r="6.5" class="bf"/>`;
+const _db = (x, y, a = 0) => `<g transform="translate(${x} ${y}) rotate(${a})"><rect x="-2.5" y="-10" width="5" height="20" rx="2" class="ef"/><rect x="-6" y="-8" width="12" height="5.5" rx="2" class="ef"/><rect x="-6" y="2.5" width="12" height="5.5" rx="2" class="ef"/></g>`;
+const _plt = (x, y, h = 18) => `<rect x="${x - 3}" y="${y - h / 2}" width="6" height="${h}" rx="2.5" class="ef"/>`;
+
+const SCENES = {
+  /* ----- Épaules ----- */
+  lateralDb: `${_gnd}${_head(60, 13)}
+    <line x1="60" y1="20" x2="60" y2="50" class="b"/><line x1="60" y1="50" x2="52" y2="85" class="b"/><line x1="60" y1="50" x2="68" y2="85" class="b"/>
+    <line x1="60" y1="27" x2="40" y2="33" class="b"/><line x1="40" y1="33" x2="31" y2="25" class="b"/>
+    <line x1="60" y1="27" x2="80" y2="33" class="b"/><line x1="80" y1="33" x2="89" y2="25" class="b"/>
+    <circle cx="51" cy="26" r="5.5" class="rf"/><circle cx="69" cy="26" r="5.5" class="rf"/>
+    ${_db(29, 22, -30)}${_db(91, 22, 30)}`,
+  lateralCable: `${_gnd}
+    <line x1="31" y1="25" x2="14" y2="84" class="c"/><line x1="89" y1="25" x2="106" y2="84" class="c"/>
+    <rect x="8" y="64" width="11" height="22" rx="2" class="ef"/><rect x="101" y="64" width="11" height="22" rx="2" class="ef"/>
+    ${_head(60, 13)}
+    <line x1="60" y1="20" x2="60" y2="50" class="b"/><line x1="60" y1="50" x2="52" y2="85" class="b"/><line x1="60" y1="50" x2="68" y2="85" class="b"/>
+    <line x1="60" y1="27" x2="40" y2="33" class="b"/><line x1="40" y1="33" x2="31" y2="25" class="b"/>
+    <line x1="60" y1="27" x2="80" y2="33" class="b"/><line x1="80" y1="33" x2="89" y2="25" class="b"/>
+    <circle cx="51" cy="26" r="5.5" class="rf"/><circle cx="69" cy="26" r="5.5" class="rf"/>`,
+  frontRaise: `${_gnd}${_head(50, 13)}
+    <line x1="50" y1="20" x2="50" y2="50" class="b"/><line x1="50" y1="50" x2="44" y2="85" class="b"/><line x1="50" y1="50" x2="58" y2="85" class="b"/>
+    <line x1="50" y1="27" x2="68" y2="36" class="b"/><line x1="68" y1="36" x2="84" y2="31" class="b"/>
+    <circle cx="50" cy="27" r="5.5" class="rf"/>${_db(87, 29, 65)}`,
+  pressDb: `${_gnd}
+    <rect x="30" y="24" width="7" height="36" rx="3" class="ef"/><rect x="34" y="52" width="52" height="6" rx="3" class="ef"/>
+    ${_head(60, 11)}
+    <line x1="60" y1="18" x2="60" y2="48" class="b"/>
+    <line x1="60" y1="48" x2="42" y2="58" class="b"/><line x1="42" y1="58" x2="42" y2="84" class="b"/>
+    <line x1="60" y1="48" x2="78" y2="58" class="b"/><line x1="78" y1="58" x2="78" y2="84" class="b"/>
+    <line x1="60" y1="24" x2="43" y2="19" class="b"/><line x1="43" y1="19" x2="40" y2="7" class="b"/>
+    <line x1="60" y1="24" x2="77" y2="19" class="b"/><line x1="77" y1="19" x2="80" y2="7" class="b"/>
+    <circle cx="50" cy="23" r="5.5" class="rf"/><circle cx="70" cy="23" r="5.5" class="rf"/>
+    ${_db(39, 5)}${_db(81, 5)}`,
+  pressMachine: `${_gnd}
+    <line x1="16" y1="86" x2="16" y2="10" class="e"/><line x1="104" y1="86" x2="104" y2="10" class="e"/><line x1="16" y1="10" x2="104" y2="10" class="e"/>
+    <rect x="34" y="52" width="52" height="6" rx="3" class="ef"/>
+    ${_head(60, 13)}
+    <line x1="60" y1="20" x2="60" y2="48" class="b"/>
+    <line x1="60" y1="48" x2="42" y2="58" class="b"/><line x1="42" y1="58" x2="42" y2="84" class="b"/>
+    <line x1="60" y1="48" x2="78" y2="58" class="b"/><line x1="78" y1="58" x2="78" y2="84" class="b"/>
+    <line x1="60" y1="26" x2="42" y2="22" class="b"/><line x1="60" y1="26" x2="78" y2="22" class="b"/>
+    <rect x="33" y="18" width="9" height="7" rx="2" class="ef"/><rect x="78" y="18" width="9" height="7" rx="2" class="ef"/>
+    <circle cx="50" cy="25" r="5.5" class="rf"/><circle cx="70" cy="25" r="5.5" class="rf"/>`,
+  oiseauDb: `${_gnd}${_head(38, 21)}
+    <line x1="43" y1="27" x2="68" y2="47" class="b"/>
+    <line x1="68" y1="47" x2="62" y2="85" class="b"/><line x1="68" y1="47" x2="77" y2="83" class="b"/>
+    <line x1="46" y1="31" x2="29" y2="49" class="b"/><line x1="46" y1="31" x2="57" y2="55" class="b"/>
+    <circle cx="47" cy="30" r="5" class="rf"/>${_db(26, 53, 20)}${_db(59, 59, -15)}`,
+  oiseauCable: `${_gnd}
+    <line x1="26" y1="53" x2="8" y2="84" class="c"/><line x1="59" y1="59" x2="104" y2="84" class="c"/>
+    <rect x="3" y="66" width="10" height="20" rx="2" class="ef"/><rect x="102" y="66" width="10" height="20" rx="2" class="ef"/>
+    ${_head(38, 21)}
+    <line x1="43" y1="27" x2="68" y2="47" class="b"/>
+    <line x1="68" y1="47" x2="62" y2="85" class="b"/><line x1="68" y1="47" x2="77" y2="83" class="b"/>
+    <line x1="46" y1="31" x2="29" y2="49" class="b"/><line x1="46" y1="31" x2="57" y2="55" class="b"/>
+    <circle cx="47" cy="30" r="5" class="rf"/>`,
+  facePull: `${_gnd}
+    <rect x="103" y="6" width="10" height="80" rx="2" class="ef"/><circle cx="105" cy="16" r="3.5" class="bf"/>
+    <line x1="103" y1="16" x2="84" y2="25" class="c"/>
+    ${_head(50, 13)}
+    <line x1="50" y1="20" x2="50" y2="51" class="b"/><line x1="50" y1="51" x2="43" y2="85" class="b"/><line x1="50" y1="51" x2="58" y2="85" class="b"/>
+    <line x1="50" y1="26" x2="65" y2="34" class="b"/><line x1="65" y1="34" x2="82" y2="24" class="b"/>
+    <line x1="50" y1="29" x2="66" y2="39" class="b"/><line x1="66" y1="39" x2="83" y2="29" class="b"/>
+    <circle cx="46" cy="25" r="5" class="rf"/>`,
+  /* ----- Dos ----- */
+  traction: `
+    <line x1="22" y1="12" x2="98" y2="12" class="e"/>${_head(60, 26)}
+    <line x1="58" y1="35" x2="46" y2="13" class="b"/><line x1="62" y1="35" x2="74" y2="13" class="b"/>
+    <line x1="60" y1="35" x2="60" y2="60" class="r"/>
+    <line x1="60" y1="60" x2="53" y2="84" class="b"/><line x1="60" y1="60" x2="68" y2="81" class="b"/>`,
+  latPulldown: `${_gnd}
+    <rect x="5" y="4" width="10" height="42" rx="2" class="ef"/><line x1="15" y1="10" x2="33" y2="14" class="c"/>
+    <line x1="30" y1="14" x2="90" y2="14" class="e"/>
+    <rect x="38" y="58" width="46" height="5" rx="2" class="ef"/>
+    ${_head(60, 23)}
+    <line x1="60" y1="30" x2="60" y2="56" class="r"/>
+    <line x1="60" y1="33" x2="44" y2="16" class="b"/><line x1="60" y1="33" x2="76" y2="16" class="b"/>
+    <line x1="60" y1="56" x2="78" y2="60" class="b"/><line x1="78" y1="60" x2="78" y2="84" class="b"/>`,
+  rowBar: `${_gnd}${_head(37, 23)}
+    <line x1="41" y1="28" x2="68" y2="46" class="r"/>
+    <line x1="68" y1="46" x2="62" y2="85" class="b"/><line x1="68" y1="46" x2="78" y2="81" class="b"/>
+    <line x1="44" y1="32" x2="41" y2="58" class="b"/><line x1="44" y1="32" x2="51" y2="57" class="b"/>
+    <line x1="18" y1="63" x2="66" y2="63" class="e"/>${_plt(21, 63, 22)}${_plt(63, 63, 22)}`,
+  rowDb: `${_gnd}${_head(38, 23)}
+    <line x1="42" y1="28" x2="69" y2="46" class="r"/>
+    <line x1="69" y1="46" x2="63" y2="85" class="b"/><line x1="69" y1="46" x2="79" y2="82" class="b"/>
+    <line x1="45" y1="32" x2="43" y2="59" class="b"/>
+    <line x1="45" y1="32" x2="59" y2="43" class="b"/><line x1="59" y1="43" x2="61" y2="55" class="b"/>
+    ${_db(43, 63)}${_db(62, 58, 10)}`,
+  rowCable: `${_gnd}
+    <rect x="104" y="8" width="10" height="78" rx="2" class="ef"/><line x1="104" y1="43" x2="81" y2="43" class="c"/>
+    <rect x="28" y="60" width="38" height="5" rx="2" class="ef"/><rect x="97" y="64" width="5" height="20" class="ef"/>
+    ${_head(47, 21)}
+    <line x1="47" y1="28" x2="47" y2="57" class="r"/>
+    <line x1="47" y1="33" x2="65" y2="41" class="b"/><line x1="65" y1="41" x2="80" y2="43" class="b"/>
+    <rect x="78" y="39" width="5" height="9" rx="2" class="ef"/>
+    <line x1="47" y1="57" x2="70" y2="62" class="b"/><line x1="70" y1="62" x2="71" y2="84" class="b"/>`,
+  pullover: `${_gnd}
+    <rect x="3" y="4" width="9" height="48" rx="2" class="ef"/><circle cx="10" cy="12" r="3" class="bf"/>
+    <line x1="11" y1="12" x2="33" y2="14" class="c"/>
+    ${_head(51, 19)}
+    <line x1="53" y1="25" x2="62" y2="51" class="b"/>
+    <line x1="56" y1="29" x2="64" y2="49" class="r"/>
+    <line x1="62" y1="51" x2="55" y2="85" class="b"/><line x1="62" y1="51" x2="70" y2="85" class="b"/>
+    <line x1="53" y1="27" x2="37" y2="15" class="b"/><line x1="37" y1="15" x2="33" y2="14" class="b"/>`,
+  rowMachine: `${_gnd}
+    <rect x="52" y="24" width="8" height="36" rx="3" transform="rotate(16 56 42)" class="ef"/>
+    <rect x="56" y="57" width="32" height="5" rx="2" class="ef"/>
+    ${_head(42, 19)}
+    <line x1="45" y1="25" x2="59" y2="51" class="r"/>
+    <line x1="47" y1="30" x2="34" y2="46" class="b"/><rect x="28" y="44" width="9" height="6" rx="2" class="ef"/>
+    <line x1="59" y1="53" x2="73" y2="63" class="b"/><line x1="73" y1="63" x2="73" y2="84" class="b"/>`,
+  deadliftDos: `${_gnd}${_head(35, 21)}
+    <line x1="39" y1="26" x2="66" y2="44" class="r"/>
+    <line x1="66" y1="44" x2="62" y2="85" class="b"/><line x1="66" y1="44" x2="75" y2="82" class="b"/>
+    <line x1="41" y1="30" x2="39" y2="57" class="b"/>
+    <line x1="15" y1="63" x2="65" y2="63" class="e"/>${_plt(19, 63, 26)}${_plt(61, 63, 26)}`,
+  deadliftJambes: `${_gnd}${_head(35, 21)}
+    <line x1="39" y1="26" x2="66" y2="44" class="b"/>
+    <line x1="66" y1="44" x2="63" y2="65" class="r"/><line x1="63" y1="65" x2="62" y2="85" class="b"/>
+    <line x1="66" y1="44" x2="73" y2="63" class="r"/><line x1="73" y1="63" x2="75" y2="82" class="b"/>
+    <line x1="41" y1="30" x2="39" y2="57" class="b"/>
+    <line x1="15" y1="63" x2="65" y2="63" class="e"/>${_plt(19, 63, 26)}${_plt(61, 63, 26)}`,
+  /* ----- Pectoraux ----- */
+  benchBar: `${_gnd}
+    <rect x="13" y="56" width="76" height="5" rx="2" class="ef"/>
+    <line x1="20" y1="61" x2="20" y2="86" class="e"/><line x1="82" y1="61" x2="82" y2="86" class="e"/>
+    <line x1="16" y1="24" x2="72" y2="24" class="e"/>${_plt(19, 24, 20)}${_plt(69, 24, 20)}
+    ${_head(23, 49)}
+    <line x1="29" y1="52" x2="60" y2="54" class="b"/>
+    <line x1="60" y1="54" x2="76" y2="62" class="b"/><line x1="76" y1="62" x2="76" y2="81" class="b"/>
+    <line x1="38" y1="50" x2="40" y2="27" class="b"/><line x1="49" y1="51" x2="47" y2="27" class="b"/>
+    <ellipse cx="40" cy="49" rx="8" ry="5" class="rf"/>`,
+  benchDb: `${_gnd}
+    <rect x="13" y="56" width="76" height="5" rx="2" class="ef"/>
+    <line x1="20" y1="61" x2="20" y2="86" class="e"/><line x1="82" y1="61" x2="82" y2="86" class="e"/>
+    ${_head(23, 49)}
+    <line x1="29" y1="52" x2="60" y2="54" class="b"/>
+    <line x1="60" y1="54" x2="76" y2="62" class="b"/><line x1="76" y1="62" x2="76" y2="81" class="b"/>
+    <line x1="38" y1="50" x2="37" y2="28" class="b"/><line x1="49" y1="51" x2="49" y2="28" class="b"/>
+    <ellipse cx="40" cy="49" rx="8" ry="5" class="rf"/>${_db(37, 24)}${_db(49, 24)}`,
+  benchIncline: `${_gnd}
+    <rect x="18" y="43" width="58" height="6" rx="3" transform="rotate(-36 47 46)" class="ef"/>
+    <line x1="30" y1="86" x2="40" y2="58" class="e"/>
+    ${_head(29, 37)}
+    <line x1="35" y1="42" x2="58" y2="55" class="b"/>
+    <line x1="58" y1="55" x2="75" y2="60" class="b"/><line x1="75" y1="60" x2="75" y2="84" class="b"/>
+    <line x1="43" y1="43" x2="39" y2="21" class="b"/><line x1="51" y1="47" x2="49" y2="25" class="b"/>
+    <circle cx="43" cy="41" r="6" class="rf"/>${_db(39, 17)}${_db(49, 21)}`,
+  flyDb: `${_gnd}
+    <rect x="13" y="56" width="76" height="5" rx="2" class="ef"/>
+    <line x1="20" y1="61" x2="20" y2="86" class="e"/><line x1="82" y1="61" x2="82" y2="86" class="e"/>
+    ${_head(23, 49)}
+    <line x1="29" y1="52" x2="60" y2="54" class="b"/>
+    <line x1="60" y1="54" x2="76" y2="62" class="b"/><line x1="76" y1="62" x2="76" y2="81" class="b"/>
+    <line x1="40" y1="50" x2="19" y2="39" class="b"/><line x1="40" y1="50" x2="63" y2="37" class="b"/>
+    <ellipse cx="41" cy="48" rx="8" ry="5" class="rf"/>${_db(16, 35, 40)}${_db(66, 33, -40)}`,
+  flyCable: `${_gnd}
+    <rect x="2" y="6" width="9" height="46" rx="2" class="ef"/><rect x="109" y="6" width="9" height="46" rx="2" class="ef"/>
+    <line x1="10" y1="12" x2="37" y2="39" class="c"/><line x1="110" y1="12" x2="83" y2="39" class="c"/>
+    ${_head(60, 15)}
+    <line x1="60" y1="22" x2="60" y2="53" class="b"/>
+    <line x1="60" y1="53" x2="52" y2="85" class="b"/><line x1="60" y1="53" x2="68" y2="85" class="b"/>
+    <line x1="60" y1="27" x2="38" y2="39" class="b"/><line x1="60" y1="27" x2="82" y2="39" class="b"/>
+    <ellipse cx="60" cy="30" rx="9" ry="6" class="rf"/>`,
+  dips: `${_gnd}
+    <rect x="25" y="41" width="17" height="5" rx="2" class="ef"/><rect x="78" y="41" width="17" height="5" rx="2" class="ef"/>
+    <line x1="33" y1="46" x2="33" y2="86" class="e"/><line x1="87" y1="46" x2="87" y2="86" class="e"/>
+    ${_head(60, 32)}
+    <line x1="60" y1="39" x2="60" y2="63" class="b"/>
+    <line x1="51" y1="47" x2="37" y2="42" class="b"/><line x1="69" y1="47" x2="83" y2="42" class="b"/>
+    <line x1="60" y1="63" x2="54" y2="84" class="b"/><line x1="60" y1="63" x2="68" y2="73" class="b"/><line x1="68" y1="73" x2="65" y2="85" class="b"/>
+    <circle cx="53" cy="46" r="5" class="rf"/><circle cx="67" cy="46" r="5" class="rf"/>`,
+  pushup: `${_gnd}${_head(29, 42)}
+    <line x1="36" y1="48" x2="78" y2="61" class="b"/>
+    <line x1="78" y1="61" x2="101" y2="73" class="b"/><line x1="78" y1="61" x2="99" y2="67" class="b"/>
+    <line x1="39" y1="50" x2="34" y2="68" class="b"/><line x1="34" y1="68" x2="38" y2="84" class="b"/>
+    <circle cx="41" cy="49" r="5.5" class="rf"/>`,
+  /* ----- Biceps ----- */
+  curlDb: `${_gnd}${_head(60, 13)}
+    <line x1="60" y1="20" x2="60" y2="50" class="b"/><line x1="60" y1="50" x2="52" y2="85" class="b"/><line x1="60" y1="50" x2="68" y2="85" class="b"/>
+    <line x1="60" y1="27" x2="45" y2="42" class="b"/><line x1="57" y1="29" x2="48" y2="39" class="r"/>
+    <line x1="45" y1="42" x2="47" y2="26" class="b"/>
+    <line x1="60" y1="27" x2="75" y2="42" class="b"/><line x1="75" y1="42" x2="76" y2="57" class="b"/>
+    ${_db(48, 22)}${_db(76, 61)}`,
+  curlBar: `${_gnd}${_head(60, 13)}
+    <line x1="60" y1="20" x2="60" y2="50" class="b"/><line x1="60" y1="50" x2="52" y2="85" class="b"/><line x1="60" y1="50" x2="68" y2="85" class="b"/>
+    <line x1="60" y1="27" x2="45" y2="42" class="b"/><line x1="60" y1="27" x2="75" y2="42" class="b"/>
+    <line x1="57" y1="29" x2="48" y2="39" class="r"/><line x1="63" y1="29" x2="72" y2="39" class="r"/>
+    <line x1="45" y1="42" x2="48" y2="56" class="b"/><line x1="75" y1="42" x2="72" y2="56" class="b"/>
+    <line x1="38" y1="58" x2="82" y2="58" class="e"/>${_plt(41, 58, 13)}${_plt(79, 58, 13)}`,
+  curlCable: `${_gnd}
+    <rect x="101" y="38" width="10" height="48" rx="2" class="ef"/><line x1="103" y1="48" x2="72" y2="52" class="c"/>
+    ${_head(56, 13)}
+    <line x1="56" y1="20" x2="56" y2="50" class="b"/><line x1="56" y1="50" x2="48" y2="85" class="b"/><line x1="56" y1="50" x2="64" y2="85" class="b"/>
+    <line x1="56" y1="27" x2="66" y2="40" class="b"/><line x1="58" y1="29" x2="64" y2="37" class="r"/>
+    <line x1="66" y1="40" x2="71" y2="51" class="b"/><rect x="68" y="48" width="6" height="8" rx="2" class="ef"/>`,
+  curlIncline: `${_gnd}
+    <rect x="20" y="40" width="52" height="6" rx="3" transform="rotate(-32 46 43)" class="ef"/>
+    <line x1="28" y1="86" x2="38" y2="56" class="e"/>
+    ${_head(32, 28)}
+    <line x1="38" y1="34" x2="57" y2="52" class="b"/>
+    <line x1="57" y1="52" x2="76" y2="57" class="b"/><line x1="76" y1="57" x2="76" y2="84" class="b"/>
+    <line x1="41" y1="36" x2="33" y2="56" class="b"/><line x1="39" y1="37" x2="35" y2="53" class="r"/>
+    <line x1="47" y1="40" x2="43" y2="60" class="b"/>
+    ${_db(32, 60)}${_db(43, 64)}`,
+  curlPreacher: `${_gnd}
+    <rect x="63" y="26" width="9" height="38" rx="3" transform="rotate(22 67 45)" class="ef"/>
+    <rect x="22" y="57" width="28" height="5" rx="2" class="ef"/>
+    ${_head(37, 19)}
+    <line x1="39" y1="26" x2="43" y2="53" class="b"/>
+    <line x1="43" y1="53" x2="60" y2="57" class="b"/><line x1="60" y1="57" x2="60" y2="84" class="b"/>
+    <line x1="41" y1="29" x2="61" y2="35" class="b"/><line x1="45" y1="30" x2="59" y2="34" class="r"/>
+    <line x1="61" y1="35" x2="73" y2="21" class="b"/>${_db(75, 17, -30)}`,
+  curlConcentre: `${_gnd}
+    <rect x="28" y="58" width="46" height="5" rx="2" class="ef"/>
+    ${_head(51, 15)}
+    <line x1="51" y1="22" x2="53" y2="47" class="b"/>
+    <line x1="53" y1="47" x2="35" y2="57" class="b"/><line x1="35" y1="57" x2="35" y2="84" class="b"/>
+    <line x1="53" y1="47" x2="73" y2="57" class="b"/><line x1="73" y1="57" x2="73" y2="84" class="b"/>
+    <line x1="53" y1="27" x2="67" y2="49" class="b"/><line x1="55" y1="30" x2="64" y2="45" class="r"/>
+    <line x1="67" y1="49" x2="59" y2="31" class="b"/>
+    <line x1="51" y1="27" x2="40" y2="50" class="b"/>${_db(58, 27, 20)}`,
+  /* ----- Triceps ----- */
+  pushdown: `${_gnd}
+    <rect x="101" y="5" width="11" height="81" rx="2" class="ef"/><circle cx="104" cy="14" r="3.5" class="bf"/>
+    <line x1="102" y1="14" x2="79" y2="42" class="c"/>
+    ${_head(49, 14)}
+    <line x1="49" y1="21" x2="53" y2="51" class="b"/><line x1="53" y1="51" x2="46" y2="85" class="b"/><line x1="53" y1="51" x2="61" y2="85" class="b"/>
+    <line x1="49" y1="26" x2="57" y2="41" class="b"/><line x1="51" y1="28" x2="56" y2="39" class="r"/>
+    <line x1="57" y1="41" x2="75" y2="45" class="b"/><rect x="67" y="42" width="19" height="4.5" rx="2" class="ef"/>`,
+  extCable: `${_gnd}
+    <line x1="59" y1="5" x2="97" y2="66" class="c"/><rect x="93" y="62" width="12" height="24" rx="2" class="ef"/>
+    ${_head(55, 15)}
+    <line x1="55" y1="22" x2="55" y2="51" class="b"/><line x1="55" y1="51" x2="48" y2="85" class="b"/><line x1="55" y1="51" x2="63" y2="85" class="b"/>
+    <line x1="55" y1="24" x2="45" y2="12" class="b"/><line x1="53" y1="23" x2="46" y2="13" class="r"/>
+    <line x1="45" y1="12" x2="57" y2="4" class="b"/>
+    <line x1="55" y1="24" x2="67" y2="11" class="b"/><line x1="57" y1="23" x2="66" y2="12" class="r"/>
+    <line x1="67" y1="11" x2="61" y2="3" class="b"/>`,
+  skull: `${_gnd}
+    <rect x="13" y="56" width="76" height="5" rx="2" class="ef"/>
+    <line x1="20" y1="61" x2="20" y2="86" class="e"/><line x1="82" y1="61" x2="82" y2="86" class="e"/>
+    ${_head(23, 49)}
+    <line x1="29" y1="52" x2="60" y2="54" class="b"/>
+    <line x1="60" y1="54" x2="76" y2="62" class="b"/><line x1="76" y1="62" x2="76" y2="81" class="b"/>
+    <line x1="38" y1="50" x2="38" y2="35" class="b"/><line x1="38" y1="47" x2="38" y2="37" class="r"/>
+    <line x1="38" y1="35" x2="50" y2="26" class="b"/>
+    <line x1="40" y1="24" x2="66" y2="24" class="e"/>${_plt(43, 24, 13)}${_plt(63, 24, 13)}`,
+  benchDips: `${_gnd}
+    <rect x="5" y="49" width="35" height="5" rx="2" class="ef"/><line x1="9" y1="54" x2="9" y2="86" class="e"/>
+    <rect x="79" y="57" width="36" height="5" rx="2" class="ef"/><line x1="110" y1="62" x2="110" y2="86" class="e"/>
+    ${_head(45, 32)}
+    <line x1="43" y1="39" x2="49" y2="61" class="b"/>
+    <line x1="41" y1="44" x2="35" y2="50" class="b"/><line x1="41" y1="46" x2="36" y2="50" class="r"/>
+    <line x1="49" y1="61" x2="83" y2="55" class="b"/>`,
+  kickback: `${_gnd}${_head(37, 23)}
+    <line x1="41" y1="28" x2="68" y2="46" class="b"/>
+    <line x1="68" y1="46" x2="62" y2="85" class="b"/><line x1="68" y1="46" x2="78" y2="82" class="b"/>
+    <line x1="44" y1="32" x2="42" y2="55" class="b"/>
+    <line x1="44" y1="32" x2="58" y2="37" class="b"/><line x1="46" y1="33" x2="57" y2="37" class="r"/>
+    <line x1="58" y1="37" x2="76" y2="33" class="b"/>${_db(79, 32, -55)}`,
+  overheadDb: `${_gnd}${_head(60, 17)}
+    <line x1="60" y1="24" x2="60" y2="52" class="b"/><line x1="60" y1="52" x2="52" y2="85" class="b"/><line x1="60" y1="52" x2="68" y2="85" class="b"/>
+    <line x1="60" y1="26" x2="47" y2="13" class="b"/><line x1="58" y1="25" x2="49" y2="14" class="r"/>
+    <line x1="60" y1="26" x2="73" y2="13" class="b"/><line x1="62" y1="25" x2="71" y2="14" class="r"/>
+    <line x1="47" y1="13" x2="56" y2="6" class="b"/><line x1="73" y1="13" x2="64" y2="6" class="b"/>
+    ${_db(60, 5, 90)}`,
+  /* ----- Jambes ----- */
+  legPress: `${_gnd}
+    <rect x="84" y="12" width="7" height="38" rx="3" transform="rotate(16 87 31)" class="ef"/>
+    <line x1="28" y1="68" x2="82" y2="28" class="e"/>
+    <rect x="16" y="70" width="30" height="6" rx="3" class="ef"/><line x1="24" y1="70" x2="36" y2="50" class="e"/>
+    ${_head(35, 42)}
+    <line x1="39" y1="47" x2="53" y2="59" class="b"/>
+    <line x1="53" y1="59" x2="75" y2="43" class="r"/>
+    <line x1="75" y1="43" x2="85" y2="29" class="b"/>
+    <line x1="41" y1="49" x2="29" y2="61" class="b"/>`,
+  squat: `${_gnd}
+    <line x1="25" y1="21" x2="95" y2="21" class="e"/>${_plt(29, 21, 21)}${_plt(91, 21, 21)}
+    ${_head(60, 31)}
+    <line x1="55" y1="38" x2="43" y2="24" class="b"/><line x1="65" y1="38" x2="77" y2="24" class="b"/>
+    <line x1="60" y1="38" x2="60" y2="55" class="b"/>
+    <line x1="60" y1="55" x2="40" y2="67" class="r"/><line x1="60" y1="55" x2="80" y2="67" class="r"/>
+    <line x1="40" y1="67" x2="38" y2="85" class="b"/><line x1="80" y1="67" x2="82" y2="85" class="b"/>`,
+  legCurl: `${_gnd}
+    <rect x="28" y="58" width="42" height="5" rx="2" class="ef"/><rect x="88" y="48" width="8" height="38" rx="2" class="ef"/>
+    <line x1="34" y1="63" x2="34" y2="86" class="e"/>
+    ${_head(45, 19)}
+    <line x1="45" y1="26" x2="45" y2="55" class="b"/>
+    <line x1="45" y1="55" x2="71" y2="57" class="b"/><line x1="48" y1="59" x2="68" y2="60" class="r"/>
+    <line x1="71" y1="57" x2="61" y2="75" class="b"/><circle cx="59" cy="78" r="5" class="ef"/>`,
+  legExt: `${_gnd}
+    <rect x="28" y="58" width="42" height="5" rx="2" class="ef"/><rect x="88" y="48" width="8" height="38" rx="2" class="ef"/>
+    <line x1="34" y1="63" x2="34" y2="86" class="e"/>
+    ${_head(45, 19)}
+    <line x1="45" y1="26" x2="45" y2="55" class="b"/>
+    <line x1="45" y1="55" x2="71" y2="57" class="b"/><line x1="48" y1="54" x2="68" y2="55" class="r"/>
+    <line x1="71" y1="57" x2="93" y2="49" class="b"/><circle cx="96" cy="47" r="5" class="ef"/>`,
+  lunges: `${_gnd}${_head(58, 13)}
+    <line x1="58" y1="20" x2="58" y2="47" class="b"/>
+    <line x1="58" y1="47" x2="42" y2="59" class="r"/><line x1="42" y1="59" x2="42" y2="85" class="b"/>
+    <line x1="58" y1="47" x2="75" y2="65" class="b"/><line x1="75" y1="65" x2="80" y2="83" class="b"/>
+    <line x1="58" y1="26" x2="46" y2="43" class="b"/><line x1="58" y1="26" x2="70" y2="43" class="b"/>
+    ${_db(45, 49)}${_db(71, 49)}`,
+  calf: `${_gnd}
+    <line x1="26" y1="86" x2="26" y2="18" class="e"/><line x1="94" y1="86" x2="94" y2="18" class="e"/>
+    <rect x="97" y="38" width="12" height="30" rx="2" class="ef"/>
+    <rect x="42" y="23" width="13" height="5" rx="2" class="ef"/><rect x="65" y="23" width="13" height="5" rx="2" class="ef"/>
+    <rect x="40" y="77" width="40" height="5" rx="2" class="ef"/>
+    ${_head(60, 13)}
+    <line x1="60" y1="20" x2="60" y2="50" class="b"/>
+    <line x1="60" y1="50" x2="54" y2="70" class="b"/><line x1="60" y1="50" x2="66" y2="70" class="b"/>
+    <line x1="55" y1="57" x2="54" y2="68" class="r"/><line x1="65" y1="57" x2="66" y2="68" class="r"/>
+    <line x1="54" y1="70" x2="52" y2="77" class="b"/><line x1="66" y1="70" x2="64" y2="77" class="b"/>`,
+  /* ----- Abdos ----- */
+  crunchCable: `${_gnd}
+    <rect x="103" y="5" width="11" height="81" rx="2" class="ef"/><circle cx="106" cy="14" r="3.5" class="bf"/>
+    <line x1="104" y1="14" x2="82" y2="31" class="c"/>
+    <line x1="42" y1="84" x2="60" y2="84" class="b"/><line x1="58" y1="84" x2="53" y2="63" class="b"/>
+    <line x1="53" y1="63" x2="65" y2="44" class="b"/><line x1="57" y1="59" x2="66" y2="47" class="r"/>
+    ${_head(71, 39)}
+    <line x1="67" y1="45" x2="80" y2="33" class="b"/>`,
+  legRaise: `
+    <line x1="22" y1="12" x2="98" y2="12" class="e"/>${_head(60, 24)}
+    <line x1="58" y1="33" x2="46" y2="13" class="b"/><line x1="62" y1="33" x2="74" y2="13" class="b"/>
+    <line x1="60" y1="33" x2="60" y2="57" class="b"/><line x1="60" y1="46" x2="60" y2="57" class="r"/>
+    <line x1="60" y1="57" x2="90" y2="52" class="b"/><line x1="60" y1="57" x2="88" y2="59" class="b"/>`,
+  plank: `${_gnd}
+    <line x1="36" y1="84" x2="53" y2="84" class="b"/><line x1="44" y1="61" x2="36" y2="84" class="b"/>
+    ${_head(33, 56)}
+    <line x1="40" y1="60" x2="95" y2="71" class="b"/>
+    <line x1="57" y1="63" x2="74" y2="67" class="r"/>
+    <line x1="95" y1="71" x2="100" y2="84" class="b"/>`,
+  crunchFloor: `${_gnd}
+    <line x1="62" y1="78" x2="41" y2="73" class="b"/>${_head(32, 68)}
+    <line x1="45" y1="72" x2="59" y2="76" class="r"/>
+    <line x1="42" y1="69" x2="57" y2="61" class="b"/>
+    <line x1="62" y1="78" x2="76" y2="61" class="b"/><line x1="76" y1="61" x2="78" y2="80" class="b"/>`,
+  abWheel: `${_gnd}
+    <circle cx="29" cy="77" r="7" class="ef"/><circle cx="29" cy="77" r="2.5" fill="var(--bg)"/>
+    <line x1="37" y1="68" x2="30" y2="75" class="b"/>
+    ${_head(41, 59)}
+    <line x1="37" y1="67" x2="73" y2="55" class="b"/><line x1="51" y1="61" x2="67" y2="56" class="r"/>
+    <line x1="73" y1="55" x2="86" y2="66" class="b"/><line x1="86" y1="66" x2="89" y2="84" class="b"/>
+    <line x1="89" y1="84" x2="77" y2="84" class="b"/>`
 };
-function muscleSVG(muscle, size = 56) {
-  const zone = MUSCLE_ZONE[muscle] || MUSCLE_ZONE["Abdos"];
-  return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true">
-    <g fill="currentColor" opacity="0.28">
-      <circle cx="50" cy="10" r="7"/><rect x="33" y="16" width="34" height="40" rx="12"/>
-      <rect x="12" y="20" width="11" height="34" rx="5"/><rect x="77" y="20" width="11" height="34" rx="5"/>
-      <rect x="35" y="54" width="12" height="38" rx="6"/><rect x="53" y="54" width="12" height="38" rx="6"/>
-    </g><g fill="#e0232d">${zone}</g></svg>`;
+
+/* Correspondance exercice du catalogue → scène dédiée */
+const EXERCISE_SCENE = {
+  "Élévations latérales à la poulie": "lateralCable",
+  "Élévations latérales aux haltères": "lateralDb",
+  "Développé épaules aux haltères": "pressDb",
+  "Développé épaules à la machine": "pressMachine",
+  "Élévations frontales aux haltères": "frontRaise",
+  "Oiseau aux haltères": "oiseauDb",
+  "Oiseau à la poulie": "oiseauCable",
+  "Face pull à la poulie": "facePull",
+  "Tractions": "traction",
+  "Tirage vertical à la poulie": "latPulldown",
+  "Rowing à la barre": "rowBar",
+  "Rowing aux haltères": "rowDb",
+  "Tirage horizontal à la poulie": "rowCable",
+  "Pull-over à la poulie": "pullover",
+  "Rowing à la machine": "rowMachine",
+  "Soulevé de terre jambes tendues": "deadliftDos",
+  "Développé couché à la barre": "benchBar",
+  "Développé couché aux haltères": "benchDb",
+  "Développé incliné aux haltères": "benchIncline",
+  "Écartés à la poulie": "flyCable",
+  "Écartés aux haltères": "flyDb",
+  "Dips": "dips",
+  "Pompes": "pushup",
+  "Curl biceps à la poulie": "curlCable",
+  "Curl incliné aux haltères": "curlIncline",
+  "Curl à la barre": "curlBar",
+  "Curl marteau aux haltères": "curlDb",
+  "Curl au pupitre à la machine": "curlPreacher",
+  "Curl concentré aux haltères": "curlConcentre",
+  "Triceps à la poulie (barre)": "pushdown",
+  "Extension verticale à la poulie": "extCable",
+  "Barre au front": "skull",
+  "Dips entre bancs": "benchDips",
+  "Kickback aux haltères": "kickback",
+  "Extension au-dessus de la tête aux haltères": "overheadDb",
+  "Presse à cuisses": "legPress",
+  "Squat à la barre": "squat",
+  "Leg curl à la machine": "legCurl",
+  "Leg extension à la machine": "legExt",
+  "Fentes aux haltères": "lunges",
+  "Mollets à la machine": "calf",
+  "Soulevé de terre roumain": "deadliftJambes",
+  "Crunch à la poulie": "crunchCable",
+  "Relevés de jambes suspendus": "legRaise",
+  "Gainage": "plank",
+  "Crunch au sol": "crunchFloor",
+  "Roue abdominale": "abWheel"
+};
+
+/* Scène générique (exercices personnalisés) : silhouette debout,
+   zone du groupe musculaire en rouge, matériel selon l'équipement. */
+const GENERIC_RED = {
+  "Épaules": '<circle cx="49" cy="25" r="5" class="rf"/><circle cx="71" cy="25" r="5" class="rf"/>',
+  "Dos": '<rect x="53" y="22" width="14" height="26" rx="6" class="rf"/>',
+  "Pectoraux": '<rect x="51" y="24" width="18" height="10" rx="5" class="rf"/>',
+  "Biceps": '<line x1="57" y1="28" x2="48" y2="43" class="r"/><line x1="63" y1="28" x2="72" y2="43" class="r"/>',
+  "Triceps": '<line x1="55" y1="27" x2="44" y2="42" class="r"/><line x1="65" y1="27" x2="76" y2="42" class="r"/>',
+  "Jambes": '<rect x="45" y="53" width="9" height="26" rx="4" class="rf"/><rect x="66" y="53" width="9" height="26" rx="4" class="rf"/>',
+  "Abdos": '<rect x="54" y="35" width="12" height="15" rx="4" class="rf"/>'
+};
+function genericScene(e) {
+  const muscle = (e && e.muscle) || "Abdos";
+  const equip = (e && e.equipment) || "";
+  let extra = "";
+  if (equip === "Haltères") extra = _db(42, 54) + _db(78, 54);
+  else if (equip === "Barre") extra = `<line x1="34" y1="56" x2="86" y2="56" class="e"/>${_plt(37, 56, 13)}${_plt(83, 56, 13)}`;
+  else if (equip === "Poulie") extra = `<rect x="103" y="6" width="10" height="80" rx="2" class="ef"/><line x1="104" y1="14" x2="79" y2="48" class="c"/>`;
+  else if (equip === "Machine") extra = `<rect x="13" y="6" width="94" height="80" rx="8" class="e"/>`;
+  else if (equip === "Accessoire") extra = `<circle cx="60" cy="79" r="6" class="ef"/>`;
+  return `${_gnd}${extra}${_head(60, 12)}
+    <line x1="60" y1="19" x2="60" y2="49" class="b"/>
+    <line x1="60" y1="25" x2="44" y2="49" class="b"/><line x1="60" y1="25" x2="76" y2="49" class="b"/>
+    <line x1="60" y1="49" x2="52" y2="85" class="b"/><line x1="60" y1="49" x2="68" y2="85" class="b"/>
+    ${GENERIC_RED[muscle] || GENERIC_RED["Abdos"]}`;
+}
+
+/* Rend la scène de l'exercice à la largeur demandée (hauteur
+   proportionnelle, ratio 120:92). Repli générique si inconnu. */
+function exerciseSVG(e, size = 72) {
+  const key = e && EXERCISE_SCENE[e.name];
+  const scene = (key && SCENES[key]) || genericScene(e);
+  return `<svg class="scene" width="${size}" height="${Math.round(size * 92 / 120)}" viewBox="0 0 120 92" role="img" aria-label="${e ? esc(e.name) : "Exercice"}">${scene}</svg>`;
 }
 
 /* ---------- Données initiales (seed) ---------- */
@@ -368,7 +795,7 @@ function renderSemaine(v) {
       <div class="exo-meta">${items.length} exercices · ${total} séries</div></div>
       <button class="btn ${s.id === ui.selectedSessionId ? "btn-primary" : ""}" data-select-session="${s.id}">${s.id === ui.selectedSessionId ? "Sélectionnée" : "Choisir"}</button></div>`; }).join("") || '<p class="muted">Aucune séance dans le bloc actif. Crée-en une dans l\'onglet Séances.</p>'}
     ${sel ? `<div style="margin-top:10px"><h3>Aperçu — ${esc(sel.name)}</h3>
-      ${selItems.map((it) => { const e = exoById(it.exerciseId); return e ? `<div class="exo-row"><div class="exo-thumb" style="color:var(--text)">${muscleSVG(e.muscle, 44)}</div><div class="grow"><div class="exo-name">${esc(e.name)}</div><div class="exo-meta">${e.muscle} · ${it.sets} × ${it.repMin}–${it.repMax} · repos ${it.restSec >= 60 ? (it.restSec / 60) + " min" : it.restSec + " s"}</div></div></div>` : ""; }).join("")}
+      ${selItems.map((it) => { const e = exoById(it.exerciseId); return e ? `<div class="exo-row"><div class="exo-thumb" style="color:var(--text)">${exerciseSVG(e, 84)}</div><div class="grow"><div class="exo-name">${esc(e.name)}</div><div class="exo-meta">${e.muscle} · ${it.sets} × ${it.repMin}–${it.repMax} · repos ${it.restSec >= 60 ? (it.restSec / 60) + " min" : it.restSec + " s"}</div></div></div>` : ""; }).join("")}
       <button class="btn btn-primary btn-block" id="btn-start" style="margin-top:12px">▶ Lancer la séance</button></div>` : ""}
   </div>`;
   $("#wk-prev").onclick = () => { ui.weekOffset--; render(); };
@@ -491,7 +918,7 @@ function renderWorkout(v) {
   if (ui.showList) {
     body = visible.map((g, gi) => { const e = exoById(g.exerciseId); const done = g.sets.filter((t) => t.done).length;
       return `<div class="card flat" style="margin-bottom:8px"><div class="exo-row" style="border:none;padding:0">
-      <div class="exo-thumb" style="color:var(--text)">${e ? muscleSVG(e.muscle, 44) : ""}</div>
+      <div class="exo-thumb" style="color:var(--text)">${e ? exerciseSVG(e, 84) : ""}</div>
       <div class="grow" data-open-group="${gi}"><div class="exo-name">${esc(g.name)} ${done === g.sets.length ? "✓" : ""}</div>
       <div class="exo-meta">${e ? esc(e.muscle) : ""} · ${g.sets.length} × ${g.sets[0].targetMin}–${g.sets[0].targetMax} · repos ${g.sets[0].restSec >= 60 ? (g.sets[0].restSec / 60) + " min" : g.sets[0].restSec + " s"}</div>
       <div class="exo-meta">${done}/${g.sets.length} séries faites</div></div>
@@ -506,11 +933,11 @@ function renderWorkout(v) {
       const e = exoById(g.exerciseId); const sug = e ? suggestLoad(e) : null;
       const next = visible[ui.exoIdx + 1];
       body = `<div class="card" style="margin-top:12px">
-      <div class="row"><div class="exo-thumb" style="color:var(--text);width:76px;height:76px">${e ? muscleSVG(e.muscle, 62) : ""}</div>
-      <div class="grow"><div class="exo-meta">Exercice ${ui.exoIdx + 1} sur ${visible.length}</div>
+      <div class="exo-hero">${e ? exerciseSVG(e, 248) : ""}</div>
+      <div style="margin-top:12px"><div class="exo-meta">Exercice ${ui.exoIdx + 1} sur ${visible.length}</div>
       <h2 style="margin:.1em 0">${esc(g.name)}</h2>
       <div class="exo-meta">${e ? esc(e.muscle) + " · " + esc(e.equipment) : ""} · ${g.sets.length} × ${g.sets[0].targetMin}–${g.sets[0].targetMax} · repos ${g.sets[0].restSec >= 60 ? (g.sets[0].restSec / 60) + " min" : g.sets[0].restSec + " s"}</div>
-      ${sug ? `<div class="exo-meta">💡 Dernière fois : ${sug.load} kg — ${esc(sug.note)}</div>` : ""}</div></div>
+      ${sug ? `<div class="exo-meta">💡 Dernière fois : ${sug.load} kg — ${esc(sug.note)}</div>` : ""}</div>
       <div id="timer-box" class="card flat" hidden style="margin-top:10px"><div class="timer" id="timer-left">0:00</div>
         <div class="row"><button class="btn grow" id="timer-plus">+30 s</button><button class="btn grow" id="timer-stop">Passer le repos</button></div></div>
       ${g.sets.map((t) => `<div class="set-row"><span class="set-num">${t.setIndex + 1}</span>
@@ -588,7 +1015,7 @@ function pickExercise(title, onPick) {
   let muscle = "Tous";
   const draw = () => { const q = ($("#pk-search").value || "").toLowerCase();
     $("#pk-list").innerHTML = state.exercises.filter((e) => (muscle === "Tous" || e.muscle === muscle) && e.name.toLowerCase().includes(q))
-      .map((e) => `<div class="exo-row"><div class="exo-thumb" style="color:var(--text)">${muscleSVG(e.muscle, 40)}</div>
+      .map((e) => `<div class="exo-row"><div class="exo-thumb" style="color:var(--text)">${exerciseSVG(e, 72)}</div>
         <div class="grow"><div class="exo-name">${esc(e.name)}</div><div class="exo-meta">${esc(e.muscle)} · ${esc(e.equipment)}</div></div>
         <button class="btn" data-pk="${e.id}">Choisir</button></div>`).join("") || '<p class="muted">Aucun exercice trouvé.</p>';
     $$("[data-pk]").forEach((b) => b.onclick = () => onPick(exoById(b.dataset.pk))); };
@@ -672,7 +1099,7 @@ function renderSessionEditor() {
   openModal("Modifier la séance", `
     <label>Nom de la séance<input id="ed-name" value="${esc(s.name)}"></label>
     ${items.map((it, i) => { const e = exoById(it.exerciseId); return e ? `<div class="exo-row">
-      <div class="exo-thumb" style="color:var(--text)">${muscleSVG(e.muscle, 40)}</div>
+      <div class="exo-thumb" style="color:var(--text)">${exerciseSVG(e, 72)}</div>
       <div class="grow"><div class="exo-name">${esc(e.name)}</div>
       <div class="row" style="gap:6px"><input type="number" min="1" value="${it.sets}" data-ed-sets="${it.id}" style="width:64px" aria-label="Séries">
       <span class="muted small">×</span><input type="number" min="1" value="${it.repMin}" data-ed-min="${it.id}" style="width:64px" aria-label="Reps min">
@@ -711,7 +1138,7 @@ function renderBiblio(v) {
     (!ui.biblioFav || e.favorite) &&
     e.name.toLowerCase().includes(ui.biblioSearch.toLowerCase()));
   const recents = ui.biblioSearch === "" && ui.biblioMuscle === "Tous" ? state.recents.map(exoById).filter(Boolean) : [];
-  function exoRow(e) { return `<div class="exo-row"><div class="exo-thumb" style="color:var(--text)">${muscleSVG(e.muscle, 44)}</div>
+  function exoRow(e) { return `<div class="exo-row"><div class="exo-thumb" style="color:var(--text)">${exerciseSVG(e, 84)}</div>
     <div class="grow"><div class="exo-name">${esc(e.name)}</div><div class="exo-meta">${esc(e.muscle)} · ${esc(e.equipment)}${e.custom ? " · perso" : ""}</div></div>
     <button class="mini-btn" data-b-star="${e.id}" aria-label="Favori">${e.favorite ? "★" : "☆"}</button></div>`; }
   v.innerHTML = `<h1>Bibliothèque</h1>
@@ -729,7 +1156,7 @@ function renderBiblio(v) {
   $$("[data-b-star]").forEach((b) => b.onclick = () => { const e = exoById(b.dataset.bStar); e.favorite = !e.favorite; save(); render(); });
   $("#b-new").onclick = () => { openModal("Créer un exercice", `
     <label>Nom<input id="ne-name" placeholder="Ex. Curl à la poulie basse"></label>
-    <label>Groupe musculaire<select id="ne-muscle">${Object.keys(MUSCLE_ZONE).map((m) => `<option>${m}</option>`).join("")}</select></label>
+    <label>Groupe musculaire<select id="ne-muscle">${MUSCLES.map((m) => `<option>${m}</option>`).join("")}</select></label>
     <label>Matériel<select id="ne-equip">${["Haltères", "Barre", "Poulie", "Machine", "Poids du corps", "Accessoire"].map((m) => `<option>${m}</option>`).join("")}</select></label>
     <label>Type<select id="ne-kind"><option value="isolation">Isolation (+1 kg)</option><option value="compose">Composé (+2,5 kg)</option><option value="jambes">Jambes (+5 kg)</option></select></label>
     <button class="btn btn-primary btn-block" id="ne-save">Créer</button>`);
