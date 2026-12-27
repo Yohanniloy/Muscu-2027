@@ -1,0 +1,110 @@
+/* Muscu 2027 — design minimaliste premium esprit Apple.
+   Clair / sombre / automatique (data-theme sur <html>). */
+:root{
+  --bg:#f7f7f5; --surface:#ffffff; --surface-2:#efefec; --text:#111113;
+  --muted:#6e6e73; --border:#e2e2de; --accent:#e0232d; --accent-soft:#fdecec;
+  --ok:#1f9d55; --shadow:0 8px 28px rgba(0,0,0,.08); --radius:18px;
+}
+html[data-theme="dark"]{
+  --bg:#0a0a0c; --surface:#17171a; --surface-2:#222227; --text:#f5f5f4;
+  --muted:#9a9aa0; --border:#2b2b31; --accent:#ff3b46; --accent-soft:#3a1518;
+  --shadow:0 8px 28px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;
+  background:var(--bg);color:var(--text);padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+h1{font-size:26px;margin:.2em 0} h2{font-size:19px;margin:.2em 0} h3{font-size:16px;margin:.4em 0}
+.muted{color:var(--muted)} .small{font-size:13px} .error{color:var(--accent);min-height:1em}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;
+  padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:color-mix(in srgb,var(--bg) 82%,transparent);
+  backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+.topbar-title{font-weight:700;font-size:17px}
+.topbar-actions{display:flex;gap:8px;align-items:center}
+.badge{font-size:11px;padding:3px 8px;border-radius:999px;background:var(--surface-2);color:var(--muted)}
+.icon-btn{border:1px solid var(--border);background:var(--surface);color:var(--text);width:38px;height:38px;
+  border-radius:50%;font-size:16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.view{max-width:640px;margin:0 auto;padding:16px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.card.flat{box-shadow:none}
+.row{display:flex;align-items:center;gap:10px} .row.between{justify-content:space-between}
+.grow{flex:1;min-width:0}
+.btn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:12px;
+  padding:10px 14px;font-size:15px;cursor:pointer;font-weight:600}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-ghost{background:transparent}
+.btn-block{display:block;width:100%}
+.btn:disabled{opacity:.4;cursor:default}
+.btn-danger{color:var(--accent)}
+.chip{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;
+  padding:7px 12px;font-size:14px;cursor:pointer}
+.chip.selected{background:var(--accent);border-color:var(--accent);color:#fff}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:10px;
+  background:var(--surface);color:var(--text);font-size:15px;margin:4px 0 10px}
+label{font-size:13px;color:var(--muted);display:block}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:space-around;
+  background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(14px);
+  border-top:1px solid var(--border);padding:8px 4px calc(8px + env(safe-area-inset-bottom))}
+.tab{background:none;border:none;color:var(--muted);font-size:11px;cursor:pointer;display:flex;
+  flex-direction:column;align-items:center;gap:2px;padding:4px 10px;border-radius:10px}
+.tab-ico{font-size:19px;line-height:1}
+.tab.active{color:var(--accent)}
+/* Anneau hebdomadaire */
+.ring-wrap{display:flex;align-items:center;gap:18px}
+.ring{position:relative;width:132px;height:132px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring .ring-bg{stroke:var(--surface-2)} .ring .ring-fg{stroke:var(--accent);transition:stroke-dashoffset .5s}
+.ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring-center .big{font-size:32px;font-weight:800}
+.ring-center .lbl{font-size:11px;color:var(--muted);text-align:center;padding:0 14px}
+/* Calendrier */
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal-dow{font-size:11px;color:var(--muted);text-align:center;padding:4px 0}
+.cal-day{aspect-ratio:1;border-radius:10px;border:1px solid transparent;background:var(--surface-2);
+  display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer;color:var(--text)}
+.cal-day.empty{background:transparent;cursor:default}
+.cal-day.today{border-color:var(--text);font-weight:700}
+.cal-day.done{background:var(--accent);color:#fff;font-weight:700}
+.cal-day.partial{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.cal-day.basket{box-shadow:inset 0 -3px 0 var(--muted)}
+.progressbar{height:8px;background:var(--surface-2);border-radius:99px;overflow:hidden}
+.progressbar>div{height:100%;background:var(--accent);border-radius:99px}
+/* Listes d'exercices / séances */
+.exo-row{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)}
+.exo-row:last-child{border-bottom:none}
+.exo-thumb{width:56px;height:56px;flex:none;border-radius:12px;background:var(--surface-2);
+  display:flex;align-items:center;justify-content:center;overflow:hidden}
+.exo-name{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exo-meta{font-size:13px;color:var(--muted)}
+.mini-btn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:8px;
+  width:32px;height:32px;font-size:14px;cursor:pointer;flex:none}
+.mini-btn:disabled{opacity:.3;cursor:default}
+.check{width:30px;height:30px;border-radius:50%;border:2px solid var(--border);background:var(--surface);
+  cursor:pointer;flex:none;font-size:15px;color:#fff}
+.check.on{background:var(--ok);border-color:var(--ok)}
+.set-row{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)}
+.set-row input{margin:0;text-align:center}
+.set-num{width:26px;text-align:center;color:var(--muted);font-weight:600;flex:none}
+/* Chrono */
+.timer{font-size:44px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}
+/* Modale */
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:flex;
+  align-items:flex-end;justify-content:center}
+.modal{background:var(--bg);width:100%;max-width:640px;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;
+  padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.modal-head h2{margin:0}
+@media(min-width:640px){.modal-backdrop{align-items:center}.modal{border-radius:22px}}
+/* Connexion */
+.login-screen{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
+.login-card{max-width:380px;width:100%;text-align:center}
+.login-icon{width:84px;height:84px;border-radius:20px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:100px;z-index:70;background:var(--text);
+  color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;box-shadow:var(--shadow)}
+.seg{display:flex;background:var(--surface-2);border-radius:10px;padding:3px;gap:3px}
+.seg button{flex:1;border:none;background:transparent;color:var(--muted);padding:8px;border-radius:8px;cursor:pointer;font-weight:600}
+.seg button.on{background:var(--surface);color:var(--text);box-shadow:var(--shadow)}
+canvas.chart,svg.chart{width:100%;height:auto}
+.kbd-hint{font-size:12px;color:var(--muted)}

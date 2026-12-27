@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Programme Muscu 2027</title>
+<meta name="description" content="Programme de musculation personnel 2027 : séances guidées, progression des charges, calendrier annuel.">
+<!-- PWA / iPhone : ouverture plein écran depuis l'écran d'accueil -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Muscu 2027">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#f7f7f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0a0c" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Écran de connexion (mode Supabase uniquement) -->
+  <div id="login-screen" class="login-screen" hidden>
+    <div class="login-card">
+      <img src="icons/icon-192.png" alt="" class="login-icon">
+      <h1>Muscu 2027</h1>
+      <p class="muted">Connecte-toi pour retrouver tes données, sauvegardées dans ton Supabase.</p>
+      <form id="login-form">
+        <label>E-mail<input type="email" id="login-email" required autocomplete="email"></label>
+        <label>Mot de passe<input type="password" id="login-password" required autocomplete="current-password"></label>
+        <button type="submit" class="btn btn-primary btn-block">Se connecter</button>
+        <p id="login-error" class="error" role="alert"></p>
+      </form>
+      <p class="muted small">Pas encore de compte ? Crée-le dans Supabase : Authentication → Users → « Add user » (voir README).</p>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-title">Programme Muscu 2027</div>
+    <div class="topbar-actions">
+      <span id="mode-badge" class="badge" title="Mode de sauvegarde des données"></span>
+      <button id="btn-settings" class="icon-btn" aria-label="Réglages">⚙︎</button>
+    </div>
+  </header>
+
+  <main id="view" class="view"></main>
+
+  <nav class="tabbar" id="tabbar">
+    <button data-tab="semaine" class="tab active"><span class="tab-ico">◎</span>Semaine</button>
+    <button data-tab="seances" class="tab"><span class="tab-ico">▤</span>Séances</button>
+    <button data-tab="biblio" class="tab"><span class="tab-ico">▦</span>Bibliothèque</button>
+    <button data-tab="progres" class="tab"><span class="tab-ico">↗</span>Progrès</button>
+  </nav>
+
+  <!-- Fenêtre modale générique -->
+  <div id="modal-backdrop" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h2 id="modal-title"></h2>
+        <button id="modal-close" class="icon-btn" aria-label="Fermer">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
